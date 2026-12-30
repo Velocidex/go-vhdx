@@ -1,0 +1,34 @@
+name: Go Test
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+jobs:
+  build:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+    - name: Set up Go 1.27
+      uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c
+      with:
+        go-version: '^1.27.2'
+
+        # Caching seems to really slow down the build due to the time
+        # taken to save the cache.
+        cache: false
+
+    - name: Check out code into the Go module directory
+      uses: actions/checkout@v1
+
+    - name: Test
+      run: |
+        make
+        make windows
+        go test -v ./...
+
+    - name: StoreBinaries
+      uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
+      with:
+        name: Binaries
+        path: govhdx*
